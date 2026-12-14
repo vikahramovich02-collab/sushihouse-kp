@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="style.css?v=8" />
+<link rel="stylesheet" href="style.css?v=9" />
 </head>
 <body>
 
@@ -138,7 +138,7 @@
     </div>
     <div class="tabs" id="cabTabs" role="tablist"></div>
     <div class="cab cab--big" id="mainCab"></div>
-    <p class="muted cab__note">Пример интерфейса. Данные на&nbsp;экранах условные.</p>
+    <p class="muted cab__note">Пример интерфейса: переключайте сети и&nbsp;разделы. Данные на&nbsp;экранах условные.</p>
   </section>
 
   <!-- 5. Сайты и приложения -->
@@ -353,56 +353,84 @@ document.getElementById("stepsList").innerHTML = STEPS.map(function (s, i) {
 }).join("");
 /* ---------- Кабинет: макеты экранов. Данные условные, фото блюд с sushihouse.by ---------- */
 var IMG = "img/";
-var NAV = [["promo","Акции"],["menu","Меню и цены"],["zones","Зоны доставки"],["send","Рассылки"],["tv","Экраны"],["stat","Аналитика и отзывы"]];
+var NAV = [["promo","Акции"],["menu","Меню и цены"],["zones","Зоны доставки"],["send","Рассылки"],["tv","Экраны"],["pts","Точки"],["stat","Аналитика"],["rev","Отзывы"]];
 var BR = ["Sushi House","Fusion Sushi","Peaky Blinders","Fish & Food"];
 var CH = ["Сайт","Приложение","iiko","Колл-центр","Экраны","Пуш"];
+var PTS = [["пр-т Жукова, 44","Минск",45],["пр-т Независимости, 84А","Минск",50],["пр-т Партизанский, 43","Минск",45],["ул. Горецкого, 2","Минск",60],["ул. З. Бядули, 1","Минск",45],["ул. Налибокская, 1","Минск",55],["ул. Тимирязева, 4","Минск",45],["Брест","Брестская область",60],["Дзержинск и Фаниполь","Минская область",70],["Слоним","Гродненская область",60]];
 function chips(a, on) { return a.map(function (x, i) { return '<span class="' + (on === undefined || on.indexOf(i) > -1 ? "is-on" : "") + '">' + esc(x) + '</span>'; }).join(""); }
 function sk(n) { var s = ""; for (var i = 0; i < n; i++) s += '<i class="sk" style="width:' + [92, 64, 78, 50][i % 4] + '%"></i>'; return s; }
+function ptName(b, n) { return b === 0 ? PTS[n][0] : "Точка " + (n + 1); }
 var PANELS = {
-  promo: function () {
+  promo: function (b) {
     var rows = [
-      ["weekend","Самовывоз −15%","Все позиции меню",[0,1,2,3],[0,1,2,3,4],"Постоянно",1],
-      ["games","Сет недели","Голодные игры сет · 49,50 Br",[0,1],[0,1,2,3,4,5],"до 21.12",1],
-      ["yuzu","Суши −30%","Категория «Нигири и гунканы»",[0],[0,1,2,3],"Пт–Вс",1],
-      ["sake","Ролл в подарок","К заказу от 60 Br",[0,3],[0,1,2],"с 20.12",0]
-    ];
-    return '<div class="cab__top"><h4>Акции</h4><span class="cab__btn">+ Новая акция</span></div><div class="prl">' + rows.map(function (r) {
-      return '<div class="prl__row"><img src="' + IMG + r[0] + '.webp" alt=""><div class="prl__name"><b>' + r[1] + '</b><small>' + r[2] + '</small></div><div class="prl__chips">' + chips(r[3].length === 4 ? ["Все 4 бренда"] : r[3].map(function (i) { return BR[i]; })) + '</div><div class="prl__dots"><div>' + CH.map(function (c, i) { return '<i class="' + (r[4].indexOf(i) > -1 ? "is-on" : "") + '" title="' + c + '"></i>'; }).join("") + '</div><small>' + r[4].length + ' из 6 каналов</small></div><span class="prl__when">' + r[5] + '</span><span class="tg ' + (r[6] ? "is-on" : "") + '"></span></div>';
+      ["weekend","Самовывоз −15%","Все позиции меню",[0,1,2,3],[0,1,2,3,4],"Постоянно",1,""],
+      ["games","Сет недели","Голодные игры сет · 49,50 Br",[0,1],[0,1,2,3,4,5],"до 21.12",1,"SET49"],
+      ["yuzu","Суши −30%","Категория «Нигири и гунканы»",[0],[0,1,2,3],"Пт–Вс",1,"SUSHI30"],
+      ["sake","Ролл в подарок","К заказу от 60 Br",[0,3],[0,1,2],"с 20.12",0,"ROLL60"],
+      ["party","Именинникам −10%","Скидка на весь заказ",[1,2],[0,1,2,3],"Постоянно",1,"BDAY10"],
+      ["godzilla","Комбо на компанию","К заказу от 80 Br",[2,3],[0,1,2,4],"до 31.12",1,"COMBO80"]
+    ].filter(function (r) { return r[3].indexOf(b) > -1; });
+    return '<div class="cab__top"><h4>Акции</h4><span class="cab__btn">+ Новая акция</span></div><div class="prl"><div class="prl__row prl__head"><span></span><span>Акция</span><span class="prl__chips">Где действует</span><span class="prl__codec">Промокод</span><span class="prl__dots">Каналы</span><span class="prl__when">Срок</span><span></span></div>' + rows.map(function (r) {
+      var code = r[7] ? '<span class="prl__code">' + r[7] + '</span>' : '<small>без кода</small>';
+      return '<div class="prl__row">' + (b < 2 ? '<img src="' + IMG + r[0] + '.webp" alt="">' : '<span class="prl__ph"></span>') + '<div class="prl__name"><b>' + r[1] + '</b><small>' + r[2] + (r[7] ? '<em class="prl__codem"> · ' + r[7] + '</em>' : '') + '</small></div><div class="prl__chips">' + chips(r[3].length === 4 ? ["Все 4 сети"] : r[3].length === 1 ? ["Только эта сеть"] : r[3].map(function (i) { return BR[i]; })) + '</div><div class="prl__codec">' + code + '</div><div class="prl__dots"><div>' + CH.map(function (c, i) { return '<i class="' + (r[4].indexOf(i) > -1 ? "is-on" : "") + '" title="' + c + '"></i>'; }).join("") + '</div><small>' + r[4].length + ' из 6 каналов</small></div><span class="prl__when">' + r[5] + '</span><span class="tg ' + (r[6] ? "is-on" : "") + '"></span></div>';
     }).join("") + '</div>';
   },
-  menu: function () {
-    var d = [["fila","Филадельфия Фреш маки","253 г","22,99"],["hot","Хот вулкан маки","260 г","23,99"],["taiyo","Тайё маки","240 г","22,49"],["fresh","Фреш маки","208 г","20,59"],["chizu","Чизу маки","225 г","19,99"],["pinku","Пинку маки","217 г","22,99"],["alaska","Аляска маки","258 г","35,99"],["shrimp","Креветория сет","864 г",""]];
-    return '<div class="cab__top"><h4>Меню и цены</h4><span class="cab__sync"><i></i>Синхронизировано с iiko</span></div><div class="cab__filter">' + chips(BR, [0]) + '</div><div class="mn">' + d.map(function (x) {
+  menu: function (b) {
+    var all = [["fila","Филадельфия Фреш маки","253 г","22,99"],["hot","Хот вулкан маки","260 г","23,99"],["taiyo","Тайё маки","240 г","22,49"],["fresh","Фреш маки","208 г","20,59"],["chizu","Чизу маки","225 г","19,99"],["pinku","Пинку маки","217 г","22,99"],["alaska","Аляска маки","258 г","35,99"],["shrimp","Креветория сет","864 г",""]];
+    var top = '<div class="cab__top"><h4>Меню и цены</h4><span class="cab__sync"><i></i>Синхронизировано с iiko</span></div><div class="cab__filter">' + chips(b === 0 ? ["Все точки","Минск","Брест","Дзержинск","Слоним"] : ["Все точки","По точкам"], [0]) + '</div>';
+    if (b === 0) return top + '<div class="mn">' + all.map(function (x) {
       return '<div class="mn__card"><img src="' + IMG + x[0] + '.webp" alt=""><b>' + x[1] + '</b><small>' + x[2] + '</small><div><span>' + (x[3] ? x[3] + " Br" : "цена из iiko") + '</span><span class="tg is-on"></span></div></div>';
     }).join("") + '</div>';
+    var n = [6, 8, 4][b - 1], s = "";
+    for (var i = 0; i < n; i++) s += '<div class="mn__card mn__card--sk"><span class="mn__ph"></span>' + sk(2) + '<div><span>цена из iiko</span><span class="tg ' + (i % 5 === 3 ? "" : "is-on") + '"></span></div></div>';
+    return top + '<div class="mn">' + s + '</div><p class="cab__hint">У сети ' + esc(BR[b]) + ' своё меню и свои цены. Номенклатура приходит из iiko, правки не затрагивают остальные сети.</p>';
   },
-  zones: function () {
-    return '<div class="cab__top"><h4>Зоны доставки</h4><span class="cab__sync"><i></i>Точки меняют время сами</span></div><div class="zn"><svg class="zn__map" viewBox="0 0 520 340" aria-hidden="true"><rect width="520" height="340" rx="16" fill="#F1F1F1"/><path d="M0 120h520M0 230h520M130 0v340M300 0v340M420 0v340" stroke="#fff" stroke-width="10"/><path d="M60 60 250 40 330 130 270 250 110 240 40 150z" fill="#BB312A" fill-opacity=".16" stroke="#BB312A" stroke-width="2"/><path d="M330 130 470 90 500 220 400 300 270 250z" fill="#0F0F0F" fill-opacity=".1" stroke="#0F0F0F" stroke-width="2"/><path d="M110 240 270 250 400 300 250 330 90 310z" fill="#E09A2B" fill-opacity=".2" stroke="#E09A2B" stroke-width="2"/><circle cx="190" cy="150" r="9" fill="#BB312A"/><circle cx="400" cy="190" r="9" fill="#0F0F0F"/><circle cx="240" cy="288" r="9" fill="#E09A2B"/></svg><div class="zn__list">' +
-      [["#BB312A","Зона 1","45 мин","бесплатно от 30 Br"],["#0F0F0F","Зона 2","60 мин","бесплатно от 40 Br"],["#E09A2B","Зона 3","75 мин","бесплатно от 50 Br"]].map(function (z) { return '<div class="zn__row"><i style="background:' + z[0] + '"></i><div><b>' + z[1] + '</b><small>' + z[3] + '</small></div><span class="zn__time">' + z[2] + '</span></div>'; }).join("") + '<p class="zn__hint">Изменение сразу видно на сайте, в приложении и у операторов колл-центра.</p></div></div>';
+  zones: function (b) {
+    var t = [[45, 60, 75], [40, 55, 70], [50, 65, 80], [45, 60, 90]][b], m = [[30, 40, 50], [35, 45, 55], [40, 50, 60], [30, 45, 60]][b];
+    return '<div class="cab__top"><h4>Зоны доставки</h4><span class="cab__sync"><i></i>Точки меняют время сами</span></div><div class="cab__filter cab__filter--gap">' + chips(b === 0 ? ["пр-т Жукова, 44","пр-т Независимости, 84А","пр-т Партизанский, 43","ещё 12"] : ["Точка 1","Точка 2","Точка 3"], [0]) + '</div><div class="zn"><svg class="zn__map" viewBox="0 0 520 340" aria-hidden="true"><rect width="520" height="340" rx="16" fill="#F1F1F1"/><path d="M0 120h520M0 230h520M130 0v340M300 0v340M420 0v340" stroke="#fff" stroke-width="10"/><path d="M60 60 250 40 330 130 270 250 110 240 40 150z" fill="#BB312A" fill-opacity=".16" stroke="#BB312A" stroke-width="2"/><path d="M330 130 470 90 500 220 400 300 270 250z" fill="#0F0F0F" fill-opacity=".1" stroke="#0F0F0F" stroke-width="2"/><path d="M110 240 270 250 400 300 250 330 90 310z" fill="#E09A2B" fill-opacity=".2" stroke="#E09A2B" stroke-width="2"/><circle cx="190" cy="150" r="9" fill="#BB312A"/><circle cx="400" cy="190" r="9" fill="#0F0F0F"/><circle cx="240" cy="288" r="9" fill="#E09A2B"/></svg><div class="zn__list">' +
+      [["#BB312A","Зона 1"],["#0F0F0F","Зона 2"],["#E09A2B","Зона 3"]].map(function (z, i) { return '<div class="zn__row"><i style="background:' + z[0] + '"></i><div><b>' + z[1] + '</b><small>бесплатно от ' + m[i] + ' Br</small></div><span class="zn__time">' + t[i] + ' мин</span></div>'; }).join("") + '<p class="zn__hint">У каждой точки свои зоны и своё время. Изменение сразу видно на сайте, в приложении и у операторов колл-центра.</p></div></div>';
   },
-  send: function () {
-    return '<div class="cab__top"><h4>Рассылки</h4><span class="cab__btn">Отправить</span></div><div class="sd"><div class="sd__form"><div class="sd__f"><small>Акция</small><div class="sd__pick"><img src="' + IMG + 'games.webp" alt=""><b>Сет недели · Голодные игры сет</b></div></div><div class="sd__f"><small>Каналы</small><div class="cab__filter">' + chips(["Пуш","Viber","SMS","Instagram"], [0, 1]) + '</div></div><div class="sd__f"><small>Кому</small><div class="cab__filter">' + chips(["Все клиенты","Заказывали сеты","Не заказывали 30 дней"], [1]) + '</div></div><div class="sd__f"><small>Бренды</small><div class="cab__filter">' + chips(BR, [0, 1]) + '</div></div></div><div class="sd__prev"><div class="push"><div class="push__h"><span></span><b>Sushi House</b><small>сейчас</small></div><b>Сет недели уже в меню</b><p>Голодные игры сет за 49,50 Br до воскресенья.</p><img src="' + IMG + 'games.webp" alt=""></div></div></div>';
+  send: function (b) {
+    var p = b < 2 ? ["games","Сет недели · Голодные игры сет","Сет недели уже в меню","Голодные игры сет за 49,50 Br до воскресенья."] : ["","Комбо на компанию","Комбо на компанию","Скидка к заказу от 80 Br по промокоду COMBO80."];
+    var pic = p[0] ? '<img src="' + IMG + p[0] + '.webp" alt="">' : '<span class="prl__ph"></span>';
+    return '<div class="cab__top"><h4>Рассылки</h4><span class="cab__btn">Отправить</span></div><div class="sd"><div class="sd__form"><div class="sd__f"><small>Акция</small><div class="sd__pick">' + pic + '<b>' + p[1] + '</b></div></div><div class="sd__f"><small>Каналы</small><div class="cab__filter">' + chips(["Пуш","Viber","SMS","Instagram"], [0, 1]) + '</div></div><div class="sd__f"><small>Кому</small><div class="cab__filter">' + chips(["Все клиенты сети","Заказывали сеты","Не заказывали 30 дней"], [1]) + '</div></div><div class="sd__f"><small>Точки</small><div class="cab__filter">' + chips(b === 0 ? ["Все 15","Минск","Брест","Дзержинск","Слоним"] : ["Все точки","Выбрать"], [0]) + '</div></div></div><div class="sd__prev"><div class="push"><div class="push__h"><span></span><b>' + esc(BR[b]) + '</b><small>сейчас</small></div><b>' + p[2] + '</b><p>' + p[3] + '</p>' + (p[0] ? '<img src="' + IMG + p[0] + '.webp" alt="">' : '') + '</div></div></div>';
   },
-  tv: function () {
-    var pts = ["Минск","Брест","Дзержинск","Слоним"];
-    return '<div class="cab__top"><h4>Экраны в ресторанах</h4><span class="cab__sync"><i></i>Показывают действующие акции</span></div><div class="tvs">' + pts.map(function (p) { return '<div class="tvs__card"><div class="tvs__scr"><img src="' + IMG + 'banner-ny.webp" alt=""></div><div class="tvs__meta"><div><b>' + p + '</b><small>Сейчас: Новогодний сет</small></div><span class="tvs__ok">в сети</span></div></div>'; }).join("") + '</div>';
+  tv: function (b) {
+    var ix = b === 0 ? [0, 1, 7, 9] : [0, 1, 2, 3];
+    return '<div class="cab__top"><h4>Экраны в ресторанах</h4><span class="cab__sync"><i></i>Показывают действующие акции</span></div><div class="tvs">' + ix.map(function (n, i) { return '<div class="tvs__card"><div class="tvs__scr">' + (b === 0 ? '<img src="' + IMG + 'banner-ny.webp" alt="">' : '<span class="tvs__ph"></span>') + '</div><div class="tvs__meta"><div><b>' + ptName(b, n) + '</b><small>' + (b === 0 ? "Сейчас: Новогодний сет" : "Сейчас: " + ["Самовывоз −15%", "Именинникам −10%", "Комбо на компанию", "Самовывоз −15%"][(i + b) % 4]) + '</small></div><span class="tvs__ok">в сети</span></div></div>'; }).join("") + '</div>';
   },
-  stat: function () {
-    var bars = [38, 52, 46, 64, 58, 82, 96];
-    return '<div class="cab__top"><h4>Аналитика и отзывы</h4><div class="cab__filter">' + chips(["Неделя","Месяц"], [0]) + '</div></div><div class="st"><div class="st__card"><small>Заказы по дням</small><div class="st__bars">' + bars.map(function (b, i) { return '<i style="height:' + b + '%"' + (i > 4 ? ' class="is-hot"' : '') + '></i>'; }).join("") + '</div><div class="st__days"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div></div><div class="st__card"><small>Заказы по акциям</small><div class="st__rows">' + [["Самовывоз −15%", 88], ["Сет недели", 61], ["Суши −30%", 44]].map(function (r) { return '<div><span>' + r[0] + '</span><i><b style="width:' + r[1] + '%"></b></i></div>'; }).join("") + '</div></div><div class="st__card st__card--wide"><small>Новые отзывы</small><div class="rv">' + [["Яндекс Карты", "Минск", 5], ["Google Карты", "Брест", 2], ["Яндекс Карты", "Слоним", 4]].map(function (r) { return '<div class="rv__row"><div><b>' + r[0] + ' · ' + r[1] + '</b><span class="rv__st">' + "★★★★★".slice(0, r[2]) + '<em>' + "★★★★★".slice(r[2]) + '</em></span></div><div class="rv__txt">' + sk(2) + '</div>' + (r[2] < 3 ? '<span class="rv__flag">нужен ответ</span>' : '<span class="rv__done">отвечено</span>') + '</div>'; }).join("") + '</div></div></div>';
+  pts: function (b) {
+    var rows = b === 0 ? PTS : [0, 1, 2, 3].slice(0, [3, 4, 2][b - 1]).map(function (n) { return ["Точка " + (n + 1), "", [50, 45, 60, 55][n]]; });
+    return '<div class="cab__top"><h4>Точки</h4><span class="cab__sync"><i></i>' + (b === 0 ? "15 точек по Беларуси" : "Список из iiko") + '</span></div>' + (b === 0 ? '<div class="cab__filter cab__filter--gap">' + chips(["Все · 15","Минск","Брест","Дзержинск и Фаниполь","Слоним"], [0]) + '</div>' : '') + '<div class="pt"><div class="pt__row pt__head"><span>Точка</span><span>Доставка сейчас</span><span class="pt__scr">Экран</span><span>Заказы</span></div>' + rows.map(function (r, i) {
+      return '<div class="pt__row"><div><b>' + r[0] + '</b>' + (r[1] ? '<small>' + r[1] + '</small>' : '<small>адрес из iiko</small>') + '</div><span class="zn__time">' + r[2] + ' мин</span><span class="pt__scr tvs__ok">в сети</span><span class="tg ' + (b === 0 && i === 5 ? "" : "is-on") + '"></span></div>';
+    }).join("") + '</div>' + (b === 0 ? '<p class="cab__hint">Показаны 10 из 15. У каждой точки свои зоны, время доставки, стоп-лист и экран.</p>' : '<p class="cab__hint">У сети ' + esc(BR[b]) + ' свой список точек и свои настройки.</p>');
+  },
+  stat: function (b) {
+    var bars = [[38, 52, 46, 64, 58, 82, 96], [30, 34, 48, 44, 70, 92, 80], [22, 28, 30, 46, 88, 96, 64], [44, 40, 52, 48, 66, 78, 90]][b];
+    var pr = [[["Самовывоз −15%", 88], ["Сет недели", 61], ["Суши −30%", 44]], [["Сет недели", 74], ["Самовывоз −15%", 66], ["Именинникам −10%", 31]], [["Комбо на компанию", 82], ["Самовывоз −15%", 54], ["Именинникам −10%", 38]], [["Самовывоз −15%", 79], ["Комбо на компанию", 57], ["Ролл в подарок", 24]]][b];
+    var ch = [[["Приложение", 86], ["Сайт", 64], ["Колл-центр", 28]], [["Сайт", 78], ["Приложение", 52], ["Колл-центр", 34]], [["Сайт", 70], ["Колл-центр", 46], ["Приложение", 30]], [["Сайт", 82], ["Колл-центр", 40], ["Приложение", 22]]][b];
+    var pp = [92, 76, 68, 54];
+    function rows(a) { return '<div class="st__rows">' + a.map(function (r) { return '<div><span>' + r[0] + '</span><i><b style="width:' + r[1] + '%"></b></i></div>'; }).join("") + '</div>'; }
+    return '<div class="cab__top"><h4>Аналитика</h4><div class="cab__filter">' + chips(["Неделя","Месяц"], [0]) + '</div></div><div class="st"><div class="st__card"><small>Заказы по дням</small><div class="st__bars">' + bars.map(function (v, i) { return '<i style="height:' + v + '%"' + (v > 79 ? ' class="is-hot"' : '') + '></i>'; }).join("") + '</div><div class="st__days"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div></div><div class="st__card"><small>Заказы по точкам</small>' + rows(pp.map(function (v, i) { return [ptName(b, i), v]; })) + '</div><div class="st__card"><small>Заказы по акциям</small>' + rows(pr) + '</div><div class="st__card"><small>Откуда заказывают</small>' + rows(ch) + '</div></div>';
+  },
+  rev: function (b) {
+    var d = [["Яндекс Карты", 0, 5], ["Google Карты", 7, 2], ["Яндекс Карты", 9, 4], ["Google Карты", 3, 5], ["Яндекс Карты", 1, 3]].slice(0, b === 0 ? 5 : 4);
+    return '<div class="cab__top"><h4>Отзывы</h4><span class="cab__sync cab__sync--warn"><i></i>' + (b === 0 ? "1 ждёт ответа" : "1 ждёт ответа") + '</span></div><div class="cab__filter cab__filter--gap">' + chips(["Все","Ждут ответа","Яндекс Карты","Google Карты"], [0]) + '</div><div class="rv">' + d.map(function (r, i) { var n = b === 0 ? r[1] : i; return '<div class="rv__row"><div><b>' + r[0] + '</b><small>' + ptName(b, n) + '</small><span class="rv__st">' + "★★★★★".slice(0, r[2]) + '<em>' + "★★★★★".slice(r[2]) + '</em></span></div><div class="rv__txt">' + sk(2) + '</div>' + (r[2] < 3 ? '<span class="rv__flag">нужен ответ</span>' : '<span class="rv__done">отвечено</span>') + '</div>'; }).join("") + '</div><p class="cab__hint">Отзывы со всех площадок собираются по точкам. Отвечать можно прямо из кабинета.</p>';
   }
 };
-function cab(el, key) {
-  el.innerHTML = '<div class="cab__bar"><i></i><i></i><i></i><span>Кабинет сети</span></div><div class="cab__body"><aside class="cab__side"><img src="logo.svg" alt="">' + NAV.map(function (n) { return '<span class="' + (n[0] === key ? "is-on" : "") + '">' + n[1] + '</span>'; }).join("") + '</aside><div class="cab__main">' + PANELS[key]() + '</div></div>';
+function cab(el, key, b) {
+  b = b || 0;
+  el.innerHTML = '<div class="cab__bar"><i></i><i></i><i></i><span>Кабинет сети</span></div><div class="cab__body"><aside class="cab__side"><img src="logo.svg" alt="">' + NAV.map(function (n) { return '<span class="' + (n[0] === key ? "is-on" : "") + '">' + n[1] + '</span>'; }).join("") + '</aside><div class="cab__main"><div class="cab__scope"><div class="cab__brands">' + BR.map(function (x, i) { return '<button type="button" data-b="' + i + '" class="' + (i === b ? "is-on" : "") + '">' + esc(x) + '</button>'; }).join("") + '</div><button type="button" class="cab__pt" data-go="pts">' + (b === 0 ? "Все точки · 15" : "Все точки") + '</button></div>' + PANELS[key](b) + '</div></div>';
 }
-cab(document.getElementById("heroCab"), "promo");
+cab(document.getElementById("heroCab"), "promo", 0);
 (function () {
-  var tabs = document.getElementById("cabTabs"), box = document.getElementById("mainCab"), cur = "menu";
+  var tabs = document.getElementById("cabTabs"), box = document.getElementById("mainCab"), cur = "menu", br = 0;
   function draw() {
     tabs.innerHTML = NAV.map(function (n) { return '<button type="button" role="tab" aria-selected="' + (n[0] === cur) + '" data-k="' + n[0] + '" class="' + (n[0] === cur ? "is-on" : "") + '">' + n[1] + '</button>'; }).join("");
-    cab(box, cur);
+    cab(box, cur, br);
   }
   tabs.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; cur = b.dataset.k; draw(); });
+  box.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; if (b.dataset.b) br = +b.dataset.b; if (b.dataset.go) cur = b.dataset.go; draw(); });
   draw();
 })();
 
